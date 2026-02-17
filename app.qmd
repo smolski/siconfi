@@ -1,0 +1,595 @@
+---
+title: "Cartilha do Orçamento Público - UFFS"
+format: 
+  dashboard:
+    orientation: rows
+    scrolling: true
+    theme: minty
+server: shiny
+---
+
+```{r setup, include=FALSE}
+library(shiny)
+library(ggplot2)
+library(ggthemes)
+library(plotly)
+library(dplyr)
+library(DT)
+library(bit64)
+library(treemapify)
+library(writexl)
+library(formattable)
+
+options( scipen=9999, big.mark = ",", decimal.mark=".")
+
+
+load("data.RData")
+
+siconfi0022.def.rs <- siconfi0022.def.rs %>%
+  mutate(
+    across(where(is.integer64), as.integer),
+    populacao = as.numeric(populacao)
+  )
+```
+
+# Gastos {orientation="columns" .tabset}
+
+
+
+
+
+## RS {width="60%" .tabset orientation="rows"}
+#### RS {height="100%" .tabset orientation="columns"}
+
+
+
+```{r}
+#| title: Participação dos Gastos no Estado
+plotlyOutput("grafico_part", height = "100%")
+
+
+DTOutput("grafico_part_tab")
+```
+
+
+
+```{r}
+#| title: Gastos por Função no Estado
+
+selectInput(
+  "funcao_rs",
+  "Função:",
+  choices = sort(unique(siconfi0022.def.rs$funcao))
+)
+
+radioButtons(
+  "totpc_rs",
+  "Tipo:",
+  c("Total" = "tot", "Per capita" = "pc"),
+  inline = TRUE
+)
+
+plotlyOutput("grafico_rs", height = "500px")
+
+
+DTOutput("grafico_rs_tab")
+```
+
+
+
+
+
+#### Municípios {height="100%" .tabset orientation="columns"}
+
+
+
+```{r}
+#| title: Gráfico
+
+selectInput(
+  "muni",
+  "Município:",
+  choices = sort(unique(siconfi0022.def.rs$name_muni)),
+  selected = unique(siconfi0022.def.rs$name_muni)[1]
+)
+
+plotlyOutput("grafico_muni", height = "500px")
+
+
+DTOutput("grafico_muni_tab")
+```
+
+```{r}
+#| title: Linha
+radioButtons("totpc", "Selecione:",
+             c("Total" = "tot","Per-capita" = "pc"), inline=TRUE)
+
+plotlyOutput("graficolinha", height = "500px")
+```
+
+
+```{r}
+#| title: Treemap - Função
+selectInput(
+  "ano",
+  "Ano:",
+  choices = sort(unique(siconfi0022.def.rs$ano)),
+  selected = as.factor(2022)
+)
+
+
+plotOutput("treemap_muni_func", height = "500px")
+```
+
+```{r}
+#| title: Treemap - Subfunção
+selectInput(
+  "ano",
+  "Ano:",
+  choices = sort(unique(siconfi0022.def.rs$ano)),
+  selected = as.factor(2022)
+)
+
+
+plotOutput("treemap_muni", height = "500px")
+
+
+DTOutput("treemap_muni_subfunc_tab")
+```
+
+
+
+
+
+# Receitas {orientation="rows" .tabset}
+
+## RS {width="60%" .tabset}
+#### RS {height="50%" .tabset}
+
+```{r}
+#| title: Participação dos Gastos no Estado
+1+1
+```
+
+```{r}
+#| title: Tabela
+1+2
+```
+
+
+#### Municípios {height="50%" .tabset}
+
+```{r}
+#| title: Participação das Receitas no Estado
+1+5
+```
+
+```{r}
+#| title: Tabela
+1+6
+```
+
+
+
+# Sobre
+
+Download dos dados utilizados:
+
+```{r}
+downloadButton("baixar_dados", "Baixar XLSX", height = "50px", weight = "50px")
+```
+
+**Fonte**: [Siconfi/Base dos Dados](href="https://basedosdados.org/dataset/5a3dec52-8740-460e-b31d-0e0347979da0?table=ee51f2d3-c5fb-4ff3-a6e2-fe4bbdcc46c8").
+O Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (Siconfi)              foi desenvolvido como um instrumento para, dentre outros objetivos, facilitar a 
+produão e análise de informações contábeis e fiscais, padronizar os mecanismos 
+de consolidaão e aumentar a qualidade e confiabilidade das informações contábeis, 
+financeiras e de estatíticas fiscais recebidas dos municípios, estados, 
+Distrito Federal e União.
+
+**Organização**: Ministério da Economia (ME).
+
+# Autores
+
+
+- **Edemar Rotta** ([Lattes](http://lattes.cnpq.br/966111258493392)): 
+Graduado em Filosofia pela Faculdade de Filosofia Ciências 
+                    e Letras Dom Bosco (1985), com habilitação plena para o exercício
+                    do magistério em filosofia, sociologia e história. Especialista 
+                    em Educação pela FAFI/Dom Bosco (1988). Especialista em Filosofia
+                    pela FAFI/Dom Bosco (1990). Mestre em Sociologia pela Universidade
+                    Federal do Rio Grande do Sul (1998). Doutor em Serviço Social pela 
+                    Pontifícia Universidade Católica do Rio Grande do Sul (2007). 
+                    Pos-Doutorado em Serviço Social – PUCRS. Professor da Universidade
+                    Regional do Noroeste do Estado do Rio Grande do Sul (UNIJUI), de março
+                    de 1987 a fevereiro de 2010. Professor da Universidade Federal da 
+                    Fronteira Sul (UFFS), integrando o quadro permanente do Programa 
+                    de Pós-Graduação em Desenvolvimento e Políticas Públicas – Mestrado. 
+                    Pesquisador na área de desenvolvimento, gestão social e políticas sociais.
+                    
+- **Felipe Micail da Silva Smolski** - ([Lattes](http://buscatextual.cnpq.br/buscatextual/visualizacv.do?id=K8279859Z3)):  
+Doutor em Economia do Desenvolvimento pela Unisinos. Possui graduação em Ciências Econômicas pela Universidade Regional do Noroeste do Estado do Rio Grande do Sul - UNIJUÍ (2009), 
+pós-graduação em Gestão de Investimentos pela Faculdade Integrada 
+Grande Fortaleza - FGF (2012), mestrado em Desenvolvimento e Políticas 
+Públicas pela Universidade Federal da Fronteira Sul - UFFS, Campus 
+Cerro Largo - RS (2017). E-mail: felipesmolski@hotmail.com.
+
+- **Tarcio Ricardo Thomas** - ([Lattes](http://lattes.cnpq.br/2245639220171297)): 
+Possui graduação em Ciências Contábeis pela Universidade Regional do Noroeste do Estado do Rio 
+Grande do Sul - UNIJUÍ. Especialização em Controladoria e Gestão Empresarial - UNIJUÍ, Mestrado
+em Desenvolvimento e Políticas Públicas pela Universidade Federal da Fronteira Sul - UFFS. 
+Atualmente é contador no Município de Bozano, Professor da Faculdade Educacional Santo Ângelo 
+(FASA), Doutorando em Desenvolvimento e Políticas Públicas pela Universidade Federal da Fronteira
+Sul e atua como professor em cursos técnicos, de graduação e pós-graduação nas áreas de Administração,
+ Ciências Contábeis e áreas afins. Atuou como coordenador dos cursos de Administração e Ciências Contábeis
+da Faculdade América Latina de Ijuí. Tem experiência na área de Administração, com ênfase em Ciências Contábeis, atuando principalmente nos seguintes temas: custos, gestão financeira e resultados, contabilidade aplicada ao setor público, contabilidade geral, controladoria, orçamento público e políticas públicas.
+
+- **Rodrigo Severo** - ([Lattes](http://lattes.cnpq.br/0383441666701342): Doutorando e mestre em Desenvolvimento e Políticas Públicas pela UFFS. Especialista em Direito Tributário Empresarial pela CERS (2022), e em Direito Constitucional com formação para o magistério superior pela UNISUL-SC (2008). Bacharel e Licenciado em Ciências Contábeis pela ANHANGUERA-RS (2016). Bacharel e Licenciado em Direito pela UNIJUI-RS (2004). Possui licenciatura pelo programa de FORMAÇÃO PEDAGÓGICA para docentes do IFFAR (2021). Atua, desde 2009, como Procurador Jurídico de carreira do Município de Santa Rosa/RS, e, desde 2011, como docente em disciplinas de legislação em Cursos técnicos, graduações e pós-graduações. Tem experiência na área de Direito, com ênfase em Direito Público (Direito Constitucional, Administrativo, Trabalho, Tributário, Financeiro e Econômico), Direito Público Municipal e Políticas Públicas. Autor do livro "Estado e Políticas de Gestão Pública". E-mail: severo.rodrigo1@gmail.com
+
+- **Eduardo Anschau** - ([Lattes](http://lattes.cnpq.br/6902728973542891)): 
+Graduando do curso de Administração - bacharelado na Universidade Federal da Fronteira Sul (UFFS), campus Cerro Largo. Atualmente é Fiscal do Diretório Acadêmico de Administração, foi Diretor de Cultura, Esporte e Lazer do Diretório Acadêmico de Administração e também atua como bolsista de Iniciação Científica com auxílio CNPq no projeto de Políticas sociais e desenvolvimento: aplicação dos recursos públicos em políticas sociais e possíveis repercussões nas dinâmicas de desenvolvimento dos municípios da Região Funcional 7/RS, sob a coordenação do Prof Dr Edemar Rotta, pela Universidade Federal da Fronteira Sul, campus Cerro Largo.
+
+[DadosDr - Laboratório do Desenvolvimento Regional](https://dadosdr.uffs.edu.br/).
+                    
+
+```{r}
+#| context: server
+
+################ RS participação
+ output$grafico_part <- renderPlotly({
+    
+    library(ggplot2)
+    plotly::ggplotly(
+      siconfi0022.def.rs %>%
+        dplyr::select(name_muni,ano, funcao,valor.def) %>%
+        #dplyr::filter(instituicao == "Prefeitura Municipal de Alpestre - RS") %>%
+        #dplyr::filter(conta_bd != "Demais SubFunções Energia") %>%
+        dplyr::group_by(ano,funcao) %>%
+        dplyr::summarise(total = sum(valor.def)) %>% ungroup() %>%
+        #mutate(
+        #  n = total / sum(total),
+        #  part = (round(n * 100, 2)) %>% paste0("%")
+        #) %>%
+        ggplot( aes(ano, total, fill=funcao, by = ano))+
+        geom_bar(stat="identity", position = "fill")+
+        #geom_bar(position = "fill")+
+        ylab("Participação (%)") + xlab("Ano")+
+        guides(fill=guide_legend(title="Função"))+
+        theme_stata()+
+        #geom_text(aes(label=paste0(total,"")),
+        #        position=position_dodge(),vjust=-.2, size=2.5, color = "black")+
+        theme(legend.position="bottom",
+              legend.title = element_text(size=9),
+              axis.text=element_text(size=10),
+              axis.title=element_text(size=10),
+              axis.text.y = element_text(angle = 0, vjust = 2.4),
+              axis.text.x = element_text(angle = 90, vjust = .4, size=10),
+              legend.text = element_text(size=10),
+              strip.text=element_text(size=7))+
+        #scale_fill_brewer(palette = "Dark2")+
+        labs(title = "Participação Despesas empenhadas por Função - total RS") +
+        labs(caption = "Fonte: Brasil (2023)")+
+        theme(legend.position="bottom")+
+        scale_y_continuous(labels = scales::percent)
+      
+      
+    )
+    #  
+  })
+
+################ RS participação (tabela)
+
+output$grafico_part_tab <- DT::renderDT({
+
+      dt = siconfi0022.def.rs %>%
+        dplyr::select(name_muni,ano, funcao,valor.def) %>%
+        #dplyr::filter(instituicao == "Prefeitura Municipal de Alpestre - RS") %>%
+        #dplyr::filter(conta_bd != "Demais SubFunções Energia") %>%
+        dplyr::group_by(ano,funcao) %>%
+        dplyr::summarise(total = sum(valor.def)) %>% ungroup()
+      
+        DT::datatable(dt,
+              editable = FALSE,
+              colnames = c("Ano","Função","Total"),
+              extensions = 'Buttons',
+              rownames = FALSE,
+              options = list(dom = 'Bfrtip', 
+                             pageLength = nrow(dt),
+                             paging = FALSE,
+                             order = list( list(1, 'desc')),
+                             buttons = c('csv',"excel"))) %>%
+    formatRound(
+      columns = c("total"),
+      interval = 3, mark = '.', digits=2, dec.mark = ","
+    ) 
+  
+})
+
+################ RS total
+
+output$grafico_rs <- plotly::renderPlotly({
+
+  df <-     siconfi0022.def.rs %>%
+    dplyr::filter(funcao == input$funcao_rs) %>%
+    dplyr::group_by(ano) %>%
+    dplyr::summarise(
+      total = sum(valor.def)
+    ) %>%
+    dplyr::left_join(
+      
+    siconfi0022.def.rs %>%
+    dplyr::select(ano, populacao) %>% unique() %>%
+    dplyr::group_by(ano) %>%
+    dplyr::summarise(pop = sum(populacao)), by="ano") %>%
+  mutate(percap = total / pop)
+
+  var <- ifelse(input$totpc_rs == "pc", "percap", "total")
+
+  ggplotly(
+    ggplot(df, aes(ano, .data[[var]])) +
+      geom_col(fill = "darkgreen") +
+      theme_stata()+  labs(x = NULL)+
+      ylab(ifelse(input$totpc_rs == "pc", "Valor per capita (R$)", "Valor (R$)"))+
+      theme(axis.text.x = element_text(angle=90, vjust=0.6),
+            axis.text.y = element_text(angle=0, vjust=0.6))+
+      scale_y_continuous(
+  labels = scales::label_currency(locale = "pt-BR", prefix = "R$ ",decimal.mark = ',',big.mark = ".",
+                                                     #, scale = 1e-6, suffix = " mi",accuracy = 0.01
+                                  ))
+  )
+})
+
+
+################ RS total (tabela)
+
+output$grafico_rs_tab <- DT::renderDT({
+  
+  dt =
+    siconfi0022.def.rs %>%
+    dplyr::filter(funcao == input$funcao_rs) %>%
+    dplyr::group_by(ano) %>%
+    dplyr::summarise(
+      total = sum(valor.def)
+    ) %>%
+    dplyr::left_join(
+      
+    siconfi0022.def.rs %>%
+    dplyr::select(ano, populacao) %>% unique() %>%
+    dplyr::group_by(ano) %>%
+    dplyr::summarise(pop = sum(populacao)), by="ano") %>%
+  mutate(percap = total / pop)
+
+  DT::datatable(dt,
+              editable = FALSE,
+              colnames = c("Ano","Total (R$)","População","Per capita (R$)"),
+              extensions = 'Buttons',
+              rownames = FALSE,
+              options = list(dom = 'Bfrtip', 
+                             pageLength = nrow(dt),
+                             paging = FALSE,
+                             order = list( list(1, 'desc')),
+                             buttons = c('csv',"excel"))) %>%
+    formatRound(
+      columns = c("total","percap"),
+      interval = 3, mark = '.', digits=2, dec.mark = ","
+    ) 
+  
+})
+
+################ Municipios
+
+output$grafico_muni <- plotly::renderPlotly({
+
+  ggplotly(
+    siconfi0022.def.rs %>%
+      filter(name_muni == input$muni) %>%
+      group_by(ano, funcao) %>%
+      summarise(total = sum(valor.def), .groups = "drop") %>%
+      ggplot(aes(ano, total, fill = funcao)) +
+      geom_col() +
+      theme_stata() +  labs(x = NULL)+
+      theme(axis.text.x = element_text(angle=90, vjust=0.6),
+            axis.text.y = element_text(angle=0, vjust=0.6))+
+      scale_y_continuous(
+        labels = scales::number_format(accuracy = 0.01, locale = "pt-BR", prefix = "R$ ",
+                                       decimal.mark = ','))
+  )
+})
+
+
+################ Municipios tabela
+
+output$grafico_muni_tab <- DT::renderDT({
+  dt = siconfi0022.def.rs %>%
+      filter(name_muni == input$muni) %>%
+      group_by(name_muni,ano, funcao) %>%
+      summarise(total = sum(valor.def), .groups = "drop") %>% ungroup()
+  
+
+  DT::datatable(dt,
+              editable = FALSE,
+              colnames = c("Município","Ano", "Função","Total (R$)"),
+              extensions = 'Buttons',
+              rownames = FALSE,
+              options = list(dom = 'Bfrtip', 
+                             pageLength = nrow(dt),
+                             paging = FALSE,
+                             order = list( list(1, 'desc')),
+                             buttons = c('csv',"excel"))) %>%
+    formatRound(
+      columns = c("total"),
+      interval = 3, mark = '.', digits=2, dec.mark = ","
+    ) 
+  
+})
+
+
+################ Municipios TREE subfunção
+
+  dadostree = reactive({
+    req(input$muni)
+    req(input$ano)
+    #filter(tbl_Despesas1422.rs.def, instituicao == input$instituicao, ano == input$Ano)
+    siconfi0022.def.rs %>% dplyr::filter(name_muni == input$muni, ano==input$ano)
+    
+  })
+  
+
+output$treemap_muni <- renderPlot({
+
+  # siconfi0022.def.rs %>%
+  #   filter(name_muni == input$muni, ano == input$ano) %>%
+  #   group_by(funcao) %>%
+  #   summarise(valor = sum(valor.def), .groups = "drop") %>%
+  #   ggplot(aes(area = valor, fill = funcao, label = funcao)) +
+  #   geom_treemap() +
+  #   geom_treemap_text(colour = "white", place = "centre") +
+  #   theme_void()
+  req(input$muni)
+  
+    library(treemapify)
+    library(ggplot2)
+ dadostree() %>%
+          ggplot(
+        aes(area = valor.def,
+            fill = subfuncao,
+            #label = funcao,
+            subgroup = funcao,
+            label = paste(subfuncao, paste("R$", format(round((valor.def/1),0), big.mark = ".", decimal.mark = ","))
+                          , sep = "\n")
+        )) +
+      geom_treemap() +
+      geom_treemap_subgroup_border(colour = "black", size = 5)+
+      geom_treemap_subgroup_text(place = "centre", grow = TRUE,
+                                 alpha = 0.25, colour = "black",
+                                 fontface = "italic") +
+      geom_treemap_text(colour = "white",
+                        place = "topleft", 
+                        size = 15) +
+      theme(legend.position = "none")
+})
+
+output$tabela <- DT::renderDT({
+  datatable(siconfi0022.def.rs)
+})
+
+################ Municipios TREE subfunção (tabela)
+output$treemap_muni_subfunc_tab <- DT::renderDT({
+    req(input$muni)
+    req(input$ano)
+    #filter(tbl_Despesas1422.rs.def, instituicao == input$instituicao, ano == input$Ano)
+    siconfi0022.def.rs %>% dplyr::filter(name_muni == input$muni, ano==input$ano) %>%
+      dplyr::select(ano, name_muni,funcao, subfuncao,valor )
+    
+})
+
+################ Municipios TREE (função)
+
+ dadostree2 = reactive({
+    req(input$muni)
+    req(input$ano)
+    #filter(tbl_Despesas1422.rs.def, instituicao == input$instituicao, ano == input$Ano)
+    siconfi0022.def.rs %>% dplyr::filter(name_muni == input$muni, ano==input$ano) %>%
+      dplyr::group_by(ano, name_muni, funcao) %>%
+      dplyr::summarise(valor.def = sum(valor.def))
+    
+  })
+  
+  
+  
+  
+  
+  output$treemap_muni_func <- renderPlot({
+    library(treemapify)
+    library(ggplot2)
+    dadostree2() %>%
+      ggplot(
+        aes(area = valor.def, 
+            fill = funcao,
+            #label = funcao,
+            subgroup = name_muni,
+            label = paste(funcao, paste("R$", format(round((valor.def/1),0), big.mark = ".", decimal.mark = ","))
+                          , sep = "\n")
+        )) +
+      geom_treemap() +
+      geom_treemap_subgroup_border(colour = "black", size = 5)+
+      geom_treemap_subgroup_text(place = "centre", grow = TRUE,
+                                 alpha = 0.25, colour = "black",
+                                 fontface = "italic") +
+      geom_treemap_text(colour = "white",
+                        place = "topleft", 
+                        size = 15) +
+      theme(legend.position = "none")
+  })
+  
+  
+
+
+################ Tabela com dados
+  dados00 = reactive({
+    
+    dplyr::left_join(
+    siconfi0022.def.rs %>% 
+      dplyr::filter(name_muni == input$muni) %>%
+      dplyr::select(datamun, ano, id_municipio, name_muni, funcao, valor.def, valor.def.pc) %>%
+      dplyr::group_by(datamun, ano, name_muni, funcao) %>%
+      summarise(total = sum(valor.def)),
+    
+    siconfi0022.def.rs %>%
+      dplyr::select(datamun, populacao) %>% unique() %>%
+      dplyr::group_by(datamun) %>%
+      dplyr::summarise(pop = sum(populacao)), by="datamun" ) %>% 
+    dplyr::mutate(percap = round((total/pop),2)) %>% ungroup() %>% as.data.frame()
+    })
+  
+################ Grafico de linha
+  
+ output$graficolinha <- renderPlotly({
+    
+    dados <- siconfi0022.def.rs %>% 
+      filter(name_muni == input$muni)
+    
+    var = ifelse(input$totpc == "pc", "percap", "total")
+    
+    library(ggplot2)
+    plotly::ggplotly(
+      dados00() %>%
+        ggplot(aes(x = ano, y = .data[[var]], group = funcao)) +
+        geom_line(size = 1, aes(color=funcao)) +
+        geom_point(size = 3, aes(color=funcao)) +
+        #geom_errorbar(aes(ymin=gini.t-ci, ymax=gini.t+ci),  width=.5,  position=pd) +
+        ylab(ifelse(input$totpc == "pc", "Valor per capita (R$)", "Valor (R$)")) +
+        #labs(y = "Despesas (R$)", x="Ano", col="funcao") +
+        # Change the colour palette
+        #scale_color_brewer(palette = "Paired") +
+        #facet_wrap(.~regiao, ncol=3)+
+        guides(col= guide_legend(title= "Função"))+
+        theme_stata() +
+        labs(title = "Valor Despesas empenhadas por Função")+
+        theme(axis.text.x = element_text(angle=90, vjust=0.6),
+              axis.text.y = element_text(angle=0, vjust=0.6))+
+        scale_y_continuous(
+          labels = scales::number_format(accuracy = 0.01,
+                                         decimal.mark = ',')) 
+    )
+    
+  })
+ 
+ 
+ ################ Baixar os dados
+
+output$baixar_dados <- downloadHandler(
+  filename = function() {
+    paste0("siconfi_rs_", Sys.Date(), ".xlsx")
+  },
+  content = function(file) {
+    write_xlsx(siconfi0022.def.rs, file)
+  }
+)
+
+```
+
+
+
+
+                    
+                    
